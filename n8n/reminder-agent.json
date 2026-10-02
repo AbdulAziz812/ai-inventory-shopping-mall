@@ -1,0 +1,10 @@
+{
+  "name": "StockSense Reminder Agent",
+  "nodes": [
+    {"parameters":{"rule":{"interval":[{"field":"minutes","minutesInterval":15}]},"options":{}},"id":"reminder-schedule","name":"Every 15 Minutes","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[-420,0]},
+    {"parameters":{"method":"GET","url":"http://localhost:8000/internal/n8n/low-stock","sendHeaders":true,"headerParameters":{"parameters":[{"name":"x-n8n-token","value":"={{$env.STOCKSENSE_INTERNAL_TOKEN}}"}]},"options":{}},"id":"find-low-stock","name":"Find Low Stock","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[-160,0]},
+    {"parameters":{"method":"POST","url":"http://localhost:8000/internal/n8n/alerts","sendHeaders":true,"headerParameters":{"parameters":[{"name":"x-n8n-token","value":"={{$env.STOCKSENSE_INTERNAL_TOKEN}}"},{"name":"Content-Type","value":"application/json"}]},"sendBody":true,"specifyBody":"json","jsonBody":"={{JSON.stringify({product_id:$json.id,quantity_at_alert:$json.inventory?.[0]?.quantity ?? $json.inventory?.quantity,threshold_at_alert:$json.reorder_level})}}","options":{}},"id":"create-alert","name":"Create Dashboard Alert","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[120,0]}
+  ],
+  "connections":{"Every 15 Minutes":{"main":[[{"node":"Find Low Stock","type":"main","index":0}]]},"Find Low Stock":{"main":[[{"node":"Create Dashboard Alert","type":"main","index":0}]]}},
+  "active":false,"settings":{"executionOrder":"v1"},"versionId":"stocksense-reminder-v2","meta":{"templateCredsSetupCompleted":false},"tags":[]
+}
